@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#38bdf8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Scout Island 3D — Little Scout's Learning Adventure!</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- 3D WebGL Island Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Mobile Portrait-to-Landscape Helper Overlay -->
+  <div id="portrait-overlay" class="portrait-overlay">
+    <div class="portrait-card">
+      <div class="rotate-phone-icon">📱🔄</div>
+      <h2>Rotate Your Phone to Landscape!</h2>
+      <p>Scout Island 3D is designed for wide horizontal view so you can explore the island freely!</p>
+      <div class="portrait-actions">
+        <button id="btn-lock-landscape" class="landscape-lock-btn" type="button">
+          ⛶ Go Fullscreen Landscape
+        </button>
+        <button id="btn-dismiss-portrait" class="landscape-skip-btn" type="button">
+          Play Anyway
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti / Star Burst Celebration Layer -->
+  <div id="celebration-layer" class="hidden">
+    <div class="confetti-burst" aria-hidden="true">
+      <span class="confetti c1">🎉</span>
+      <span class="confetti c2">⭐</span>
+      <span class="confetti c3">✨</span>
+      <span class="confetti c4">🌟</span>
+      <span class="confetti c5">🎈</span>
+      <span class="confetti c6">💎</span>
+    </div>
+    <div class="star-burst">🌟 Great Job, Little Scout!</div>
+  </div>
+
+  <!-- Clean Minimal Exploration HUD -->
+  <header id="hud-top">
+    <div class="scout-status-card">
+      <div class="star-counter" title="Your Scout Stars">
+        <span>⭐</span>
+        <span id="hud-stars">0</span>
+      </div>
+      <div id="hud-zone-title" class="zone-name">🏕️ Scout Camp</div>
+    </div>
+
+    <div class="hud-right-group">
+      <button id="btn-fullscreen" class="round-icon-btn" type="button" title="Fullscreen Landscape Mode">
+        ⛶
+      </button>
+      <button id="btn-toggle-voice" class="round-icon-btn" type="button" title="Toggle Voice & Sound">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- Touch Area for 3rd-Person Camera Look -->
+  <div id="touch-world-zone"></div>
+
+  <!-- Bottom Exploration Controls: 360° Virtual Analog Stick + Contextual Play Button (Only appears when near!) -->
+  <div id="bottom-controls">
+    <div id="analog-zone" class="analog-zone" aria-label="Movement Analog Stick">
+      <div id="analog-base" class="analog-base">
+        <span class="analog-cue cue-up">▲</span>
+        <span class="analog-cue cue-down">▼</span>
+        <span class="analog-cue cue-left">◀</span>
+        <span class="analog-cue cue-right">▶</span>
+        <div id="analog-knob" class="analog-knob">🧭</div>
+      </div>
+    </div>
+
+    <!-- Action Cluster: Play/Talk button ONLY appears when approaching an Animal, Tree, Letter Block, Studio, or Tent -->
+    <div class="kid-action-buttons">
+      <div id="nearby-badge" class="nearby-badge hidden">
+        <span id="disc-icon">🦊</span>
+        <span id="disc-title">Foxy the Fox</span>
+      </div>
+      <button id="btn-action" class="kid-btn play-btn hidden" type="button">
+        <span id="btn-action-emoji" class="kid-btn-emoji">▶</span>
+        <span id="btn-action-label" class="kid-btn-label">Play</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- UNIFIED 5-CATEGORY LEARNING & ANIMAL CONVERSATION MODAL -->
+  <div id="modal-quiz" class="modal-backdrop hidden">
+    <div id="quiz-modal-card" class="kid-modal">
+      <div class="kid-modal-header">
+        <div class="modal-title-wrap">
+          <span id="quiz-header-emoji" class="modal-big-emoji">🦊</span>
+          <div>
+            <h2 id="quiz-header-title">Scout Learning Challenge</h2>
+            <p id="quiz-header-sub">Listen to the question and pick your answer!</p>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btn-quiz-speak" class="speak-pill-btn" type="button">🔊 Listen</button>
+          <button class="close-kid-modal" data-close="modal-quiz" type="button">✕</button>
+        </div>
+      </div>
+
+      <!-- 11-Category Switcher Tabs -->
+      <div id="category-tabs" class="category-tabs">
+        <button class="cat-tab" data-cat="abc" type="button">🔤 ABC</button>
+        <button class="cat-tab" data-cat="math" type="button">🔢 Math</button>
+        <button class="cat-tab" data-cat="logic" type="button">🧠 Logic</button>
+        <button class="cat-tab" data-cat="creativity" type="button">🎨 Creativity</button>
+        <button class="cat-tab" data-cat="shape" type="button">⭐ Shape</button>
+        <button class="cat-tab" data-cat="emotions" type="button">❤️ Kindness</button>
+        <button class="cat-tab" data-cat="habits" type="button">🧭 Habits</button>
+        <button class="cat-tab" data-cat="opposites" type="button">🔍 Words</button>
+        <button class="cat-tab" data-cat="sounds" type="button">🎵 Sounds</button>
+        <button class="cat-tab" data-cat="memory" type="button">👀 Memory</button>
+        <button class="cat-tab" data-cat="discovery" type="button">🌊 Discovery</button>
+      </div>
+
+      <!-- STAGE A: Interactive Animal Conversation (Shown first when meeting a 3D Animal!) -->
+      <div id="animal-chat-stage" class="animal-chat-stage hidden">
+        <div id="animal-speech-box" class="animal-speech-box">
+          "Hey there, Little Scout! I'm Foxy the Red Fox!"
+        </div>
+        <div class="animal-chat-actions">
+          <button id="btn-animal-more-chat" class="chat-reply-btn secondary-reply" type="button">
+            💬 Tell Me Another Secret!
+          </button>
+          <button id="btn-animal-start-quiz" class="chat-reply-btn primary-reply" type="button">
+            🌟 Start 10 Challenges Together!
+          </button>
+        </div>
+      </div>
+
+      <!-- STAGE B: Active 10-Question Quiz Stage (Supports ABC, Math, Logic, Creativity & Shape) -->
+      <div id="active-question-stage">
+        <div id="quiz-progress-dots" class="quiz-progress-dots" aria-label="Question Progress"></div>
+        <div id="quiz-question-banner" class="question-banner">
+          How many Red Apples are in the basket?
+        </div>
+
+        <!-- Visual Interactive Stage (Used for Math tappable fruits OR ABC word letters) -->
+        <div id="quiz-visual-stage" class="hidden"></div>
+
+        <!-- 4 Answer Choice Cards -->
+        <div id="quiz-choices-grid" class="kid-choices-grid" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCOUT HATS & MERIT BADGES TENT -->
+  <div id="modal-badges" class="modal-backdrop hidden">
+    <div class="kid-modal badge-theme">
+      <div class="kid-modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-big-emoji">🏕️</span>
+          <div>
+            <h2>Scout Tent Wardrobe & Badges</h2>
+            <p>Choose your 3D Scout Hat and check your Merit Badges!</p>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button class="close-kid-modal" data-close="modal-badges" type="button">✕</button>
+        </div>
+      </div>
+
+      <h3 class="section-sub">🧢 Choose Your 3D Scout Hat:</h3>
+      <div id="hats-grid" class="hats-grid"></div>
+
+      <h3 class="section-sub">🌟 Your Scout Merit Badges:</h3>
+      <div id="stickers-grid" class="stickers-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

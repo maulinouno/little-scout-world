@@ -1,0 +1,10 @@
+{
+  "name": "Scout Island 3D",
+  "short_name": "ScoutIsland",
+  "description": "Little Scout's 3D Learning Adventure for Ages 4-7",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#38bdf8",
+  "theme_color": "#38bdf8"
+}

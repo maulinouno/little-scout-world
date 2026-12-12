@@ -1,0 +1,11 @@
+{
+  "appId": "com.scoutisland.kids3d",
+  "appName": "Scout Island 3D",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "scout-island-3d",
+  "version": "1.0.0",
+  "description": "Scout Island 3D - Little Scout's Educational 3D Island Adventure for Android (Ages 4-7)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "android:sync": "vite build && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "vite": "^5.4.0"
+  }
+}
