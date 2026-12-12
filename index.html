@@ -64,22 +64,22 @@
     </div>
   </header>
 
-  <!-- Touch Area for 3rd-Person Camera Look -->
+  <!-- Touch Area for 3rd-Person Camera Look (Right Half & Background) -->
   <div id="touch-world-zone"></div>
 
-  <!-- Bottom Exploration Controls: 360° Virtual Analog Stick + Contextual Play Button (Only appears when near!) -->
-  <div id="bottom-controls">
-    <div id="analog-zone" class="analog-zone" aria-label="Movement Analog Stick">
-      <div id="analog-base" class="analog-base">
-        <span class="analog-cue cue-up">▲</span>
-        <span class="analog-cue cue-down">▼</span>
-        <span class="analog-cue cue-left">◀</span>
-        <span class="analog-cue cue-right">▶</span>
-        <div id="analog-knob" class="analog-knob">🧭</div>
-      </div>
+  <!-- Dynamic Floating 360° Analog Joystick Zone (Left Half of Screen) -->
+  <div id="analog-zone" class="analog-zone" aria-label="Floating Movement Analog Stick">
+    <div id="analog-base" class="analog-base">
+      <span class="analog-cue cue-up">▲</span>
+      <span class="analog-cue cue-down">▼</span>
+      <span class="analog-cue cue-left">◀</span>
+      <span class="analog-cue cue-right">▶</span>
+      <div id="analog-knob" class="analog-knob">🧭</div>
     </div>
+  </div>
 
-    <!-- Action Cluster: Play/Talk button ONLY appears when approaching an Animal, Tree, Letter Block, Studio, or Tent -->
+  <!-- Bottom-Right Contextual Action Cluster (Play/Talk/Open ONLY appears when near!) -->
+  <div id="bottom-controls">
     <div class="kid-action-buttons">
       <div id="nearby-badge" class="nearby-badge hidden">
         <span id="disc-icon">🦊</span>

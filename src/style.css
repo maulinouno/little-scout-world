@@ -276,7 +276,7 @@ html, body {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
 
-/* Bottom Controls: 360° Virtual Analog Joystick + Contextual Play Button */
+/* Bottom-Right Contextual Play Button */
 #bottom-controls {
   position: fixed;
   bottom: env(safe-area-inset-bottom, 14px);
@@ -284,30 +284,49 @@ html, body {
   right: env(safe-area-inset-right, 18px);
   z-index: 16;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: flex-end;
   pointer-events: none;
 }
 
+/* Dynamic Floating 360° Analog Joystick covering Left Half of Screen */
 .analog-zone {
+  position: fixed;
+  left: 0;
+  top: 64px;
+  bottom: 0;
+  width: 48%;
+  z-index: 14;
   pointer-events: auto;
   touch-action: none;
   user-select: none;
 }
 
 .analog-base {
-  position: relative;
-  width: 134px;
-  height: 134px;
+  position: fixed;
+  left: calc(env(safe-area-inset-left, 18px) + 72px);
+  bottom: calc(env(safe-area-inset-bottom, 14px) + 72px);
+  transform: translate(-50%, 50%);
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(8px);
-  border: 3.5px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24), inset 0 0 18px rgba(255, 255, 255, 0.25);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22), inset 0 0 18px rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  touch-action: none;
+  pointer-events: none;
+  opacity: 0.48;
+  transition: opacity 0.18s ease;
+}
+
+.analog-base.floating {
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.36);
 }
 
 .analog-cue {

@@ -214,49 +214,88 @@ class ScoutIslandGame {
     worldZone.addEventListener('pointerup', endDrag);
     worldZone.addEventListener('pointercancel', endDrag);
 
-    // 360° Virtual Analog Joystick
+    // Dynamic Floating 360° Virtual Analog Joystick (Touch Anywhere on Left Half!)
+    const analogZone = document.getElementById('analog-zone');
     const analogBase = document.getElementById('analog-base');
     const analogKnob = document.getElementById('analog-knob');
-    if (analogBase && analogKnob) {
+    if (analogZone && analogBase && analogKnob) {
       let analogPointerId = null;
+      let originX = 0;
+      let originY = 0;
+      let maxR = 46;
+
+      const clampOrigin = (x, y) => {
+        const half = (analogBase.offsetWidth || 120) / 2;
+        const minX = half + 8;
+        const maxX = Math.max(minX, window.innerWidth * 0.48 - 10);
+        const minY = 68 + half;
+        const maxY = Math.max(minY, window.innerHeight - half - 8);
+        return [
+          Math.max(minX, Math.min(maxX, x)),
+          Math.max(minY, Math.min(maxY, y))
+        ];
+      };
+
+      const positionBase = (x, y) => {
+        analogBase.style.left = `${x.toFixed(1)}px`;
+        analogBase.style.top = `${y.toFixed(1)}px`;
+      };
 
       const updateAnalogFromPointer = (clientX, clientY) => {
-        const rect = analogBase.getBoundingClientRect();
-        const cx0 = rect.left + rect.width / 2;
-        const cy0 = rect.top + rect.height / 2;
-        const maxR = rect.width * 0.35;
-        let dx = clientX - cx0;
-        let dy = clientY - cy0;
-        const dist = Math.hypot(dx, dy);
+        let dx = clientX - originX;
+        let dy = clientY - originY;
+        let dist = Math.hypot(dx, dy);
+
+        // Smoothly pull floating joystick base along if thumb drags past outer rim
+        if (dist > maxR) {
+          const pull = dist - maxR;
+          const [nx, ny] = clampOrigin(
+            originX + (dx / dist) * pull,
+            originY + (dy / dist) * pull
+          );
+          originX = nx;
+          originY = ny;
+          positionBase(originX, originY);
+          dx = clientX - originX;
+          dy = clientY - originY;
+          dist = Math.hypot(dx, dy);
+        }
+
         if (dist > maxR) {
           dx = (dx / dist) * maxR;
           dy = (dy / dist) * maxR;
         }
         analogKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
 
-        let nx = dx / maxR;
-        let ny = -dy / maxR;
-        if (Math.hypot(nx, ny) < 0.08) {
-          nx = 0;
-          ny = 0;
+        let ax = dx / maxR;
+        let ay = -dy / maxR;
+        if (Math.hypot(ax, ay) < 0.08) {
+          ax = 0;
+          ay = 0;
         }
-        this.analog.x = nx;
-        this.analog.y = ny;
+        this.analog.x = ax;
+        this.analog.y = ay;
       };
 
-      analogBase.addEventListener('pointerdown', (e) => {
+      analogZone.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         e.stopPropagation();
         voice.init();
         if (analogPointerId !== null) return;
         analogPointerId = e.pointerId;
+        maxR = (analogBase.offsetWidth || 120) * 0.36;
+        const [cx, cy] = clampOrigin(e.clientX, e.clientY);
+        originX = cx;
+        originY = cy;
+        analogBase.classList.add('floating');
+        positionBase(originX, originY);
         analogKnob.classList.remove('returning');
         analogKnob.classList.add('active');
-        analogBase.setPointerCapture(e.pointerId);
+        analogZone.setPointerCapture(e.pointerId);
         updateAnalogFromPointer(e.clientX, e.clientY);
       });
 
-      analogBase.addEventListener('pointermove', (e) => {
+      analogZone.addEventListener('pointermove', (e) => {
         if (e.pointerId !== analogPointerId) return;
         e.preventDefault();
         e.stopPropagation();
@@ -269,12 +308,15 @@ class ScoutIslandGame {
         analogPointerId = null;
         this.analog.x = 0;
         this.analog.y = 0;
+        analogBase.classList.remove('floating');
+        analogBase.style.left = '';
+        analogBase.style.top = '';
         analogKnob.classList.remove('active');
         analogKnob.classList.add('returning');
         analogKnob.style.transform = 'translate3d(0px, 0px, 0)';
       };
-      analogBase.addEventListener('pointerup', resetAnalog);
-      analogBase.addEventListener('pointercancel', resetAnalog);
+      analogZone.addEventListener('pointerup', resetAnalog);
+      analogZone.addEventListener('pointercancel', resetAnalog);
     }
 
     document.getElementById('btn-action').addEventListener('click', () => {
