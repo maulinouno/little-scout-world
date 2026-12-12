@@ -244,23 +244,9 @@ class ScoutIslandGame {
       const updateAnalogFromPointer = (clientX, clientY) => {
         let dx = clientX - originX;
         let dy = clientY - originY;
-        let dist = Math.hypot(dx, dy);
+        const dist = Math.hypot(dx, dy);
 
-        // Smoothly pull floating joystick base along if thumb drags past outer rim
-        if (dist > maxR) {
-          const pull = dist - maxR;
-          const [nx, ny] = clampOrigin(
-            originX + (dx / dist) * pull,
-            originY + (dy / dist) * pull
-          );
-          originX = nx;
-          originY = ny;
-          positionBase(originX, originY);
-          dx = clientX - originX;
-          dy = clientY - originY;
-          dist = Math.hypot(dx, dy);
-        }
-
+        // Keep joystick base anchored where touched; only clamp the knob within maxR
         if (dist > maxR) {
           dx = (dx / dist) * maxR;
           dy = (dy / dist) * maxR;
